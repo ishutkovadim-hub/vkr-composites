@@ -77,7 +77,7 @@ def main():
         st.subheader('Используемые модели')
         st.write(f"Модуль упругости: {metadata['best_elasticity_model']}")
         st.write(f"Прочность при растяжении: {metadata['best_strength_model']}")
-        st.write('Соотношение матрица-наполнитель: MLP (Keras)')
+        st.write('Соотношение матрица-наполнитель: MLP (Keras, 10 признаков)')
         st.write('По умолчанию подставлены медианные значения выборки (n = 1000).')
 
     tab_direct, tab_inverse = st.tabs([
@@ -147,31 +147,28 @@ def main():
 
     with tab_inverse:
         st.subheader('Рекомендация соотношения «матрица - наполнитель»')
+        st.caption('Расчёт выполняется по 10 технологическим признакам (свойства при растяжении исключены).')
         c1, c2, c3 = st.columns(3)
         inv_values = {}
 
         with c1:
             for col_name in [
-                'Модуль упругости при растяжении, ГПа',
-                'Прочность при растяжении, МПа',
                 'Плотность, кг/м3',
-                'модуль упругости, ГПа'
+                'модуль упругости, ГПа',
+                'Количество отвердителя, м.%'
             ]:
                 inv_values[col_name] = numeric_field(col_name, stats[col_name], 'inv')
 
         with c2:
             for col_name in [
-                'Количество отвердителя, м.%',
                 'Содержание эпоксидных групп,%_2',
                 'Температура вспышки, С_2',
-                'Поверхностная плотность, г/м2'
+                'Поверхностная плотность, г/м2',
+                'Потребление смолы, г/м2'
             ]:
                 inv_values[col_name] = numeric_field(col_name, stats[col_name], 'inv')
 
         with c3:
-            inv_values['Потребление смолы, г/м2'] = numeric_field(
-                'Потребление смолы, г/м2', stats['Потребление смолы, г/м2'], 'inv'
-            )
             angle_inv = st.selectbox(
                 'Угол нашивки, град',
                 options=[0, 90],
